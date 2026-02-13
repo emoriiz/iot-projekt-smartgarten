@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Smartgarden - Dashboard</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+            crossorigin="anonymous">
+        <script>
+            window.addEventListener("load", getData);
+            setInterval(getData, 30000); //Aktualisiere alle drei Sekunden die Sensordaten
+            document.addEventListener("DOMContentLoaded", function() {
+                document.getElementById("refresh").addEventListener("click", getData);
+            });
+            function getData(event){
+                console.log(event)
+                var valContainers= document.getElementsByClassName("value");
+                if(event != undefined){
+                    if(event.type === "load" || event.type ==="click") {
+                        for (const valContainer of valContainers) {
+                            valContainer.innerHTML = "<div class=\"spinner-border text-secondary\" role=\"status\">\n" +
+                                "  <span class=\"visually-hidden\">Loading...</span>\n" +
+                                "</div>"
+                        }
+                    }
+                }
+                try {
+                    //fetch("http://numbersapi.com/random/year?json", {
+                    fetch("/data", {
+                        method: 'GET',
+                    })
+                        .then(res => {
+                            if (!res.ok) {
+                                throw new Error(`Response status: ${res.status}`);
+                            }
+                            return res.json();  // Die Antwort als JSON parsen
+                        })
+                        .then(data => {
+                            let count = 0;
+                            console.log(data);  // Ausgabe der Daten zur Überprüfung
+                            for (const valContainer of valContainers) {
+                                // Verwende die Daten aus der API und setze sie als Textinhalt
+                                console.log(count);
+                                switch(count) {
+                                    case(0):
+                                        console.log(data.temperature)
+                                        valContainer.textContent = data.temperature.toFixed(2) + " °C"
+                                        break;
+                                    case(1):
+                                        console.log(data.humidity)
+                                        valContainer.textContent = data.humidity.toFixed(2) + " %"
+                                        break;
+                                    case(2):
+                                        console.log(data.water_quality)
+                                        valContainer.textContent = data.water_quality.toFixed(2) + " ppm"
+                                        break;
+                                    case(3):
+                                        console.log(data.water_level_main_tank)
+                                        valContainer.textContent = data.water_level_main_tank.toFixed(1) + " cm"
+                                        break;
+                                    case(4):
+                                        console.log(data.water_level_spare_tank)
+                                        valContainer.textContent = data.water_level_spare_tank.toFixed(1) + " cm"
+                                        break;
+                                    case(5):
+                                        console.log(data.light)
+                                        valContainer.textContent = data.light== 1 ? "On" : "Off"
+                                        break;
+                                    default:
+                                        break;
+                                }
+                                count += 1;
+                                //valContainer.textContent = data.number;  //Removen sobald Api schnittstelle da ist und funktioniert
+                            }
+                        })
+                        .catch(error => {
+                            console.error("Fehler beim Abrufen der API-Daten:", error.message);
+                        });
+                } catch (error) {
+                    console.error("Fehler:", error.message);
+                }
+
+            }
+        </script>
+    </head>
+    <body style="min-height: 100vh; display:flex; flex-direction: column;">
+        <nav class="navbar navbar-expand-lg bg-success  content">
+            <div class="container-fluid">
+                <a class="navbar-brand text-light" href="/">
+                    <img
+                        src="https://cdn-icons-png.flaticon.com/128/2460/2460595.png"
+                        width="30" height="28">
+                    Smartgarden</a>
+                <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link text-light active"
+                                aria-current="page" href="/">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white-50"
+                                href="/history">History</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white-50"
+                                href="/configs">Config</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <div class="container my-3">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 col-12">
+                    <div class="card  mb-3 bg-success-subtle"
+                        style="max-width: 540px; min-height: 210px;">
+                        <div class="row align-items-center"
+                            style="min-height: 210px;">
+                            <div class="col-4">
+                                <img
+                                    src="https://cdn-icons-png.flaticon.com/128/2100/2100100.png"
+                                    class="  mx-4 img-fluid rounded-start"
+                                    alt="...">
+                            </div>
+                            <div class="col-8">
+                                <div class="card-body">
+                                    <h5
+                                        class="card-title text-xxl-center h4">Temperature</h5>
+                                    <p
+                                        class="card-text text-xxl-center h1 value">5
+                                        °C</p>
+                                    <p class="card-text text-xxl-center"><small
+                                            class="text-body-secondary">Room
+                                            temperature in °C </small></p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-12">
+                    <div class="card mb-3 bg-success-subtle"
+                        style="max-width: 540px; min-height: 210px;">
+                        <div class="row align-items-center"
+                            style="min-height: 210px;">
+                            <div class="col-4">
+                                <img
+                                    src="https://cdn-icons-png.flaticon.com/128/5664/5664993.png"
+                                    class=" mx-4 img-fluid rounded-start"
+                                    alt="...">
+                            </div>
+                            <div class="col-8">
+                                <div class="card-body">
+                                    <h5
+                                        class="card-title text-xxl-center h4">Humidity</h5>
+                                    <p
+                                        class="card-text text-xxl-center h1 value">35%</p>
+                                    <p class="card-text text-xxl-center"><small
+                                            class="text-body-secondary">Room
+                                            humidity in %</small></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-12">
+                    <div class="card mb-3 bg-success-subtle"
+                        style="max-width: 540px;min-height: 210px;">
+                        <div class="row align-items-center"
+                            style="min-height: 210px;">
+                            <div class="col-4">
+                                <img
+                                    src="https://cdn-icons-png.flaticon.com/128/3072/3072498.png"
+                                    class=" mx-4 img-fluid rounded-start"
+                                    alt="...">
+                            </div>
+                            <div class="col-8">
+                                <div class="card-body">
+                                    <h5
+                                        class="card-title text-xxl-center h4">Fertilization</h5>
+                                    <p
+                                        class="card-text text-xxl-center h1 value">300
+                                        ppm</p>
+                                    <p class="card-text text-xxl-center"><small
+                                            class="text-body-secondary">Fertilization
+                                            level measured with the total
+                                            disolved solids in ppm</small></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 col-12">
+                    <div class="card mb-3 bg-success-subtle"
+                        style="max-width: 540px;min-height: 210px;">
+                        <div class="row align-items-center"
+                            style="min-height: 210px;">
+                            <div class="col-4">
+                                <img
+                                    src="https://cdn-icons-png.flaticon.com/128/17052/17052269.png"
+                                    class="img-fluid rounded-start mx-4"
+                                    alt="...">
+                            </div>
+                            <div class="col-8">
+                                <div class="card-body">
+                                    <h5
+                                        class="card-titletext-xxl-center h4">Waterlevel
+                                        Main Tank</h5>
+                                    <p
+                                        class="card-text text-xxl-center h1 value">35
+                                        cm</p>
+                                    <p class="card-text text-xxl-center"><small
+                                            class="text-body-secondary">Water
+                                            level of the main water tank in
+                                            cm</small></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-12">
+                    <div class="card mb-3 bg-success-subtle"
+                        style="max-width: 540px;min-height: 210px;">
+                        <div class="row align-items-center"
+                            style="min-height: 210px;">
+                            <div class="col-4">
+                                <img
+                                    src="https://cdn-icons-png.flaticon.com/128/3481/3481858.png"
+                                    class="img-fluid rounded-start  mx-4"
+                                    alt="...">
+                            </div>
+                            <div class="col-8">
+                                <div class="card-body">
+                                    <h5
+                                        class="card-title text-xxl-center h4">Waterlevel
+                                        Spare Tank</h5>
+                                    <p
+                                        class="card-text text-xxl-center h1 value">10
+                                        cm</p>
+                                    <p class="card-text text-xxl-center"><small
+                                            class="text-body-secondary">Water
+                                            level of the spare water tank in cm.
+                                            Needs to be refilled
+                                            manually</small></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-12">
+                    <div class="card mb-3 bg-success-subtle"
+                        style="max-width: 540px; min-height: 210px;">
+                        <div class="row align-items-center"
+                            style="min-height: 210px;">
+                            <div class="col-4">
+                                <img
+                                    src="https://cdn-icons-png.flaticon.com/128/2988/2988036.png"
+                                    class=" mx-4 img-fluid rounded-start"
+                                    alt="...">
+                            </div>
+                            <div class="col-8">
+                                <div class="card-body">
+                                    <h5
+                                        class="card-title text-xxl-center h4">Light</h5>
+                                    <p
+                                        class="card-text text-xxl-center h1 value">On</p>
+                                    <p class="card-text text-xxl-center"><small
+                                            class="text-body-secondary">Light
+                                            status</small></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid text-center">
+            <button class="btn btn-primary col-3" type="button"
+                id="refresh">Refresh</button>
+        </div>
+
+        <div class="container mt-auto">
+            <footer
+                class="d-flex flex-wrap justify-content-between align-items-center py-2 my-2 border-top">
+                <div class="col-md-4 d-flex align-items-center">
+                    <a href="/"
+                        class="mb-3 me-2 mb-md-0 text-body-secondary text-decoration-none lh-1">
+                        <img
+                            src="https://cdn-icons-png.flaticon.com/128/2460/2460595.png"
+                            width="30" height="28">
+                    </a>
+                    <span class="mb-3 mb-md-0 text-body-secondary">©2025 Made by
+                        Lena, Nico & Tim</span>
+                </div>
+
+                <ul
+                    class="nav col-md-4 justify-content-end list-unstyled d-flex">
+                    <li class="ms-3"><a class="text-body-secondary"
+                            target="_blank"
+                            href="https://git-ce.rwth-aachen.de/nico.kress/iot-projekt-smartgarten"><img
+                                class="bi" width="24" height="24"
+                                src="https://cdn-icons-png.flaticon.com/128/2111/2111432.png"></a></li>
+                    <li class="ms-3"><a class="text-body-secondary"
+                            target="_blank"
+                            href="https://www.hs-fulda.de/studiengang/angewandte-informatik-bsc"><img
+                                class="bi" width="24" height="24"
+                                src="data:image/jpeg;base64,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"></a></li>
+                    <li class="ms-3"><a class="text-body-secondary"
+                            target="_blank"
+                            href="https://www.espressif.com"><img class="bi"
+                                width="24" height="24"
+                                src="data:image/png;base64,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"></a></li>
+                </ul>
+            </footer>
+        </div>
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+            crossorigin="anonymous"></script>
+    </body>
+</html>
